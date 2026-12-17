@@ -3,6 +3,7 @@ import {coordinates,places,query,village,type Place,type Village} from './neighb
 const env=(import.meta as ImportMeta & {env:Record<string,string>}).env
 const photon=env.VITE_PHOTON_URL||'https://photon.komoot.io/api/'
 const overpass=env.VITE_OVERPASS_URL||'https://overpass.private.coffee/api/interpreter'
+const backup='https://overpass-api.de/api/interpreter'
 
 export function setupOnline(preview:(map:Village)=>void){
  const dialog=document.querySelector<HTMLDialogElement>('#online')!
@@ -29,11 +30,29 @@ export function setupOnline(preview:(map:Village)=>void){
   submit.disabled=true
   status.textContent=loading
   let received=false
-  const timeout=setTimeout(()=>controller.abort(),24000)
+  let timeout:number|undefined
   try{
-   const response=await fetch(url,{method:body?'POST':'GET',body,signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'origin'})
-   if(!response.ok)throw Error('Map request failed ('+response.status+'). Try again later or play a bundled route.')
-   const data=await response.json().catch(()=>{throw Error('The service did not return map data. Please retry.')})
+   const servers=body&&!env.VITE_OVERPASS_URL?[url,backup]:[url]
+   let data
+   for(const server of servers){
+    const attempt=new AbortController()
+    controller.signal.addEventListener('abort',()=>attempt.abort(),{once:true})
+    timeout=window.setTimeout(()=>attempt.abort(),24000)
+    try{
+     const response=await fetch(server,{method:body?'POST':'GET',body,signal:attempt.signal,cache:'no-store',credentials:'omit',referrerPolicy:'origin'})
+     if(!response.ok)throw Error('Map request failed ('+response.status+'). Retry or play a bundled route.')
+     data=await response.json()
+     if(body&&(data?.remark||!Array.isArray(data?.elements)))throw Error('Incomplete map. Retry or play a bundled route.')
+     break
+    }catch(error){
+     if(controller.signal.aborted)return
+     if(server===servers[servers.length-1]){
+      if(attempt.signal.aborted)throw Error('Map request timed out. Retry or play a bundled route.')
+      throw error
+     }
+     status.textContent='Map service unavailable. Trying the backup…'
+    }finally{clearTimeout(timeout)}
+   }
    received=true
    if(pending===controller&&dialog.open)done(data)
   }catch(err){
@@ -46,7 +65,6 @@ export function setupOnline(preview:(map:Village)=>void){
     results.append(retry)
    }
   }finally{
-   clearTimeout(timeout)
    if(pending===controller){pending=undefined;submit.disabled=false}
   }
  }
