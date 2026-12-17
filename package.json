@@ -1,0 +1,10 @@
+{
+  "name":"santa-run","private":true,"type":"module",
+  "scripts":{
+    "dev":"node node_modules/vite/bin/vite.js --host 127.0.0.1",
+    "build":"node node_modules/typescript/bin/tsc && node node_modules/vite/bin/vite.js build --base=./",
+    "test":"node --test tests.mjs live.test.mjs"
+  },
+  "dependencies":{"three":"0.187.0"},
+  "devDependencies":{"vite":"6.4.5","typescript":"5.9.3"}
+}

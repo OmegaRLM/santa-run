@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa Run · Denver</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<main>
+<section>
+<div class="label"><span>✦</span> NORTH POLE POST <span>✦</span></div>
+<h1>Santa <em>Run</em></h1>
+<nav class="place" aria-label="Neighborhood">
+<a href="?map=farmington">Farmington, UT</a>
+<a href="?map=denver">Denver, CO</a>
+<button id="find" disabled>⌖ Find a place</button>
+</nav>
+<div id="street"></div>
+<div role="status" id="notice"></div>
+<button id="choose" disabled>☆ &nbsp; Choose your home</button>
+<p id="summary">Deliver gifts to <b>10 red roofs</b> in <b>60 seconds</b>.<br>Drop early. Your gifts keep moving forward.</p>
+<div class="keys">
+<div><kbd>A</kbd> <kbd>D</kbd> Turn</div><div><kbd>W</kbd> <kbd>S</kbd> Speed</div>
+<div><kbd>Space</kbd> Drop gift</div><div><kbd>G</kbd> Landing guide</div>
+</div>
+<button id="start" disabled>Loading village…</button>
+<small>Arrow keys also work &nbsp; · &nbsp; Enter to fly</small>
+</section>
+</main>
+<dialog aria-labelledby="title">
+<h2 id="title">Home for Christmas</h2>
+<div>Choose a light roof for your final delivery. Earn 500 points.</div>
+<input id="search" type="search" placeholder="House number and street" aria-label="Find a home in this neighborhood" autocomplete="off" spellcheck="false">
+<div id="result" role="status"></div>
+<svg id="picker" aria-label="Choose a residential roof" xmlns="http://www.w3.org/2000/svg"></svg>
+<small>Search stays on this device. Your choice clears on reload.</small>
+<div class="actions"><button id="cancel">Cancel</button><button id="remove">Clear home</button><button id="save" disabled>Set home</button></div>
+</dialog>
+<dialog id="online" aria-labelledby="onlineTitle">
+<h2 id="onlineTitle">Fly your neighborhood</h2>
+<p>Search for an address, street or town. You can also paste coordinates or a full Google Maps link.</p>
+<form id="lookup" autocomplete="off">
+<input id="location" type="search" required maxlength="500" placeholder="Street, city, country" aria-label="Address or coordinates" spellcheck="false">
+<button id="submitPlace">Search</button>
+</form>
+<small>Text searches go to Photon. Selecting a result sends a rounded map area to Private.coffee Overpass. Coordinates and map links skip Photon. Your roof choice stays in this tab.</small>
+<div id="progress" role="status"></div>
+<div id="places"></div>
+<div class="actions"><button id="back">Cancel</button><a href="?map=farmington">Play Farmington</a></div>
+</dialog>
+<aside hidden>
+<header><div>Time<strong id="clock"></strong></div><div>Roofs left<strong id="left"></strong></div><div>Score<strong id="score"></strong></div><div>Streak<strong id="streak"></strong></div></header>
+<output></output>
+<div id="mission"></div>
+<canvas id="map" width="280" height="370" aria-label="Route map"></canvas>
+<footer>Space &nbsp; Drop gift &nbsp; · &nbsp; G &nbsp; Guide <span></span> &nbsp; · &nbsp; M &nbsp; Sound</footer>
+</aside>
+<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+<script type="module" src="./main.ts"></script></body></html>
